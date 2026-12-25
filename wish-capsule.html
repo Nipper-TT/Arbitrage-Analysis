@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>WISH//CAPSULE · 新年祝福扭蛋</title>
+  <style>
+    :root {
+      --ink: #f6f0df;
+      --muted: #9fa8b8;
+      --panel: rgba(13, 19, 37, .86);
+      --line: rgba(255,255,255,.13);
+      --red: #ff4f5e;
+      --gold: #ffd166;
+      --mint: #62e6bd;
+      --blue: #7da7ff;
+      --shadow: 0 26px 80px rgba(0,0,0,.48);
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Microsoft YaHei", monospace;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(98,230,189,.14), transparent 28%),
+        radial-gradient(circle at 85% 72%, rgba(255,79,94,.12), transparent 30%),
+        linear-gradient(145deg, #07101e 0%, #0d1327 55%, #170b18 100%);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px);
+      mix-blend-mode: screen; opacity: .35;
+    }
+    button { font: inherit; }
+    .noise { position: fixed; inset: 0; opacity: .16; pointer-events: none; z-index: 1; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"); }
+    .snowfield { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:1; }
+    .snowflake { position:absolute; top:-20px; color:rgba(255,255,255,.78); text-shadow:0 0 8px rgba(255,255,255,.5); animation:snowfall linear infinite; }
+    @keyframes snowfall { to { transform:translate3d(var(--sway),105vh,0) rotate(240deg); } }
+    .app { position: relative; z-index: 2; width: min(1120px, calc(100% - 28px)); margin: 0 auto; min-height: 100vh; padding: 22px 0 40px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; color:var(--muted); font-size:12px; letter-spacing:.08em; margin-bottom:16px; }
+    .topbar-right { display:flex; align-items:center; gap:14px; }
+    .music-toggle { color:var(--gold); background:rgba(255,209,102,.07); border:1px solid rgba(255,209,102,.35); padding:7px 10px; cursor:pointer; transition:.2s ease; }
+    .music-toggle:hover { background:rgba(255,209,102,.15); border-color:var(--gold); }
+    .brand { color:var(--mint); font-weight:800; letter-spacing:.18em; }
+    .status-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 12px var(--mint); margin-right:8px; }
+    .screen { display:none; min-height: calc(100vh - 92px); }
+    .screen.active { display:grid; animation: reveal .45s ease both; }
+    @keyframes reveal { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+
+    /* Boot */
+    #boot { place-items:center; }
+    .boot-box { width:min(760px,100%); border:1px solid var(--line); padding:clamp(24px,5vw,58px); background:rgba(3,9,20,.76); box-shadow:var(--shadow), inset 0 0 60px rgba(98,230,189,.04); position:relative; overflow:hidden; }
+    .boot-box::after { content:""; position:absolute; width:220px; height:220px; border-radius:50%; right:-110px; bottom:-130px; border:34px solid rgba(255,79,94,.12); }
+    .boot-mark { font-size:clamp(42px,9vw,86px); line-height:.9; color:var(--gold); filter:drop-shadow(0 0 24px rgba(255,209,102,.25)); margin-bottom:34px; }
+    .terminal { color:#c5d1cb; line-height:1.8; font-size:clamp(12px,1.6vw,15px); min-height:170px; white-space:pre-line; }
+    .terminal .ok { color:var(--mint); }
+    .cursor { display:inline-block; width:9px; height:1.1em; vertical-align:-2px; background:var(--mint); animation:blink .8s steps(1) infinite; }
+    @keyframes blink { 50% { opacity:0 } }
+    .primary, .secondary, .ghost { border:0; cursor:pointer; transition:.2s ease; }
+    .primary { background:var(--red); color:white; padding:14px 20px; box-shadow:5px 5px 0 #7e1828; font-weight:900; letter-spacing:.08em; }
+    .primary:hover { transform:translate(-2px,-2px); box-shadow:8px 8px 0 #7e1828; }
+    .primary:active { transform:translate(3px,3px); box-shadow:2px 2px 0 #7e1828; }
+    .secondary { background:var(--gold); color:#231804; padding:13px 18px; font-weight:900; box-shadow:4px 4px 0 #8b6518; }
+    .ghost { color:var(--ink); background:transparent; border:1px solid var(--line); padding:12px 16px; }
+    .ghost:hover { border-color:var(--mint); color:var(--mint); }
+
+    /* Select */
+    #select { align-content:start; }
+    .hero { display:grid; grid-template-columns:1.25fr .75fr; gap:26px; align-items:end; margin:34px 0 28px; }
+    .eyebrow { color:var(--mint); font-size:12px; letter-spacing:.18em; }
+    h1 { font-family:Arial Black, Impact, sans-serif; margin:8px 0 0; font-size:clamp(42px,8vw,94px); line-height:.86; letter-spacing:-.055em; text-transform:uppercase; }
+    h1 span { color:transparent; -webkit-text-stroke:1px var(--gold); text-shadow:4px 4px 0 rgba(255,209,102,.08); }
+    .hero-side { border-left:1px solid var(--line); padding-left:22px; color:var(--muted); line-height:1.75; }
+    .control-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:15px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:18px; }
+    .control-actions { display:flex; flex-wrap:wrap; gap:10px; }
+    .progress { color:var(--gold); font-size:13px; }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .person { min-height:155px; position:relative; overflow:hidden; text-align:left; color:var(--ink); background:var(--panel); border:1px solid var(--line); padding:17px; cursor:pointer; transition:.22s ease; }
+    .person::before { content:attr(data-no); position:absolute; right:9px; top:4px; font-size:38px; font-weight:900; color:rgba(255,255,255,.035); }
+    .person:hover { transform:translateY(-5px); border-color:var(--mint); box-shadow:0 14px 34px rgba(0,0,0,.28); }
+    .person.collected { background:linear-gradient(145deg,rgba(98,230,189,.14),var(--panel)); border-color:rgba(98,230,189,.44); }
+    .icon { width:58px; height:58px; display:grid; place-items:center; margin-bottom:15px; border-radius:50%; font-size:33px; background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.2); box-shadow:inset 0 0 18px rgba(255,255,255,.05),0 8px 18px rgba(0,0,0,.2); }
+    .name { font-weight:900; font-size:17px; display:block; margin-bottom:7px; }
+    .tags { color:var(--muted); font-size:11px; line-height:1.55; }
+    .got { display:none; position:absolute; right:10px; bottom:9px; color:var(--mint); font-size:10px; }
+    .person.collected .got { display:block; }
+
+    /* Machine */
+    #machine { place-items:center; text-align:center; }
+    .machine-wrap { width:min(660px,100%); }
+    .machine-visual { position:relative; width:280px; height:350px; margin:0 auto 32px; animation:shake .12s linear infinite alternate; }
+    @keyframes shake { from { transform:translateX(-3px) rotate(-.8deg) } to { transform:translateX(3px) rotate(.8deg) } }
+    .globe { position:absolute; width:244px; height:244px; left:18px; top:0; border:12px solid #e9e4d8; border-radius:50%; background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.4),transparent 15%),rgba(125,167,255,.13); overflow:hidden; box-shadow:inset 0 0 30px rgba(125,167,255,.35),0 0 0 4px #111a30; }
+    .ball { position:absolute; width:58px; height:58px; border-radius:50%; border:3px solid rgba(0,0,0,.28); animation:jumble .55s ease-in-out infinite alternate; }
+    .ball:nth-child(1){background:#ff4f5e;left:28px;top:130px}.ball:nth-child(2){background:#ffd166;left:92px;top:150px;animation-delay:-.2s}.ball:nth-child(3){background:#62e6bd;left:145px;top:110px;animation-delay:-.4s}.ball:nth-child(4){background:#7da7ff;left:75px;top:82px;animation-delay:-.3s}
+    @keyframes jumble { to { transform:translate(12px,-35px) rotate(140deg) } }
+    .base { position:absolute; left:50px; top:220px; width:180px; height:120px; border:8px solid #111a30; background:#ff4f5e; clip-path:polygon(12% 0,88% 0,100% 100%,0 100%); }
+    .knob { position:absolute; width:54px; height:54px; border-radius:50%; background:var(--gold); border:7px solid #111a30; left:113px; top:248px; animation:turn .9s ease-in-out infinite; }
+    @keyframes turn { 60%,100% { transform:rotate(180deg) } }
+    .slot { position:absolute; width:80px; height:24px; background:#07101e; border:4px solid #111a30; left:100px; top:310px; }
+    .loading { color:var(--gold); letter-spacing:.12em; font-weight:800; }
+    .meter { width:min(440px,80%); height:8px; margin:18px auto; background:rgba(255,255,255,.08); overflow:hidden; }
+    .meter span { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--red),var(--gold),var(--mint)); animation:load 2.5s cubic-bezier(.2,.8,.2,1) forwards; }
+    @keyframes load { to { width:100% } }
+
+    /* Result */
+    #result { place-items:center; }
+    .result-card { width:min(780px,100%); display:grid; grid-template-columns:255px 1fr; background:#f3ead6; color:#172033; border:1px solid #fff; box-shadow:var(--shadow); position:relative; overflow:hidden; transform:rotate(-.4deg); }
+    .result-card::before { content:""; position:absolute; inset:10px; border:1px dashed rgba(23,32,51,.22); pointer-events:none; }
+    .card-art { min-height:430px; display:grid; place-items:center; background:var(--card, #ff4f5e); position:relative; overflow:hidden; border-right:7px solid #172033; }
+    .card-art::before,.card-art::after { content:""; position:absolute; border:3px solid rgba(23,32,51,.22); border-radius:50%; }
+    .card-art::before{width:210px;height:210px}.card-art::after{width:145px;height:145px}
+    .big-icon { font-size:78px; position:relative; z-index:2; letter-spacing:-20px; padding-right:20px; filter:drop-shadow(7px 9px 0 rgba(23,32,51,.18)); animation:float 2.4s ease-in-out infinite; }
+    @keyframes float { 50% { transform:translateY(-12px) rotate(5deg) } }
+    .rarity { position:absolute; left:16px; top:15px; background:linear-gradient(90deg,#7b1121,#d92f45,#a16b12); color:white; padding:7px 11px; font-size:12px; font-weight:900; letter-spacing:.16em; z-index:3; border:1px solid rgba(255,255,255,.55); box-shadow:3px 3px 0 rgba(23,32,51,.6); }
+    .rarity::before { content:"✦ "; color:var(--gold); }
+    .card-body { padding:44px 42px 36px; display:flex; flex-direction:column; justify-content:center; }
+    .to { font-size:12px; color:#687084; letter-spacing:.12em; }
+    .card-body h2 { font-family:Arial Black, Impact, sans-serif; font-size:clamp(30px,5vw,52px); line-height:.95; margin:12px 0 9px; letter-spacing:-.04em; }
+    .subtitle { color:#6f5c4a; font-size:12px; }
+    .game-tags { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+    .game-tag { padding:5px 8px; background:#172033; color:#f3ead6; border:1px solid #172033; font-size:10px; font-weight:800; letter-spacing:.06em; box-shadow:2px 2px 0 rgba(217,47,69,.3); }
+    .wish { font-family:Georgia,"Songti SC",serif; font-size:19px; line-height:1.8; margin:26px 0; padding:20px 0; border-top:1px solid rgba(23,32,51,.18); border-bottom:1px solid rgba(23,32,51,.18); }
+    .from { color:#687084; font-size:11px; }
+    .card-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+    .card-actions .ghost { color:#172033; border-color:rgba(23,32,51,.3); }
+    .card-actions .ghost:hover { color:#172033; border-color:#172033; }
+
+    .toast { position:fixed; z-index:30; left:50%; bottom:28px; transform:translate(-50%,90px); opacity:0; background:#f3ead6; color:#172033; border:2px solid #172033; padding:11px 16px; box-shadow:5px 5px 0 rgba(0,0,0,.35); transition:.28s ease; }
+    .toast.show { transform:translate(-50%,0); opacity:1; }
+    .confetti { position:fixed; width:9px; height:15px; z-index:25; top:-20px; animation:fall 2.7s linear forwards; }
+    @keyframes fall { to { transform:translate(var(--drift),110vh) rotate(760deg); } }
+
+    @media (max-width:800px) {
+      .hero { grid-template-columns:1fr; }
+      .hero-side { border-left:0; border-top:1px solid var(--line); padding:16px 0 0; }
+      .grid { grid-template-columns:repeat(2,1fr); }
+      .result-card { grid-template-columns:1fr; transform:none; }
+      .card-art { min-height:210px; border-right:0; border-bottom:7px solid #172033; }
+      .card-body { padding:34px 28px; }
+    }
+    @media (max-width:480px) {
+      .app { width:min(100% - 18px,1120px); padding-top:12px; }
+      .topbar .system-status { display:none; }
+      .grid { grid-template-columns:1fr; }
+      .person { min-height:126px; }
+      .control-row { align-items:flex-start; flex-direction:column; }
+      .machine-visual { transform:scale(.84); margin-top:-20px; margin-bottom:0; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important} }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="snowfield" id="snowfield" aria-hidden="true"></div>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">WISH//CAPSULE</div>
+      <div class="topbar-right"><button class="music-toggle" id="musicBtn" aria-pressed="false">♫ MUSIC OFF</button><div class="system-status"><span class="status-dot"></span>SYSTEM ONLINE · <span id="dateText"></span></div></div>
+    </header>
+
+    <section class="screen active" id="boot">
+      <div class="boot-box">
+        <div class="boot-mark">✦</div>
+        <div class="terminal">WISH CAPSULE OS v2.6
+MEMORY CHECK ........ <span class="ok">GOOD</span>
+LOADING LUCK ENGINE . <span class="ok">READY</span>
+CONNECTING HEARTS ... <span class="ok">2 ONLINE</span>
+
+&gt; 一枚硬币，换一句专属于你的祝福 <span class="cursor"></span></div>
+        <button class="primary" id="startBtn">投入一枚好运币 →</button>
+      </div>
+    </section>
+
+    <section class="screen" id="select">
+      <div>
+        <div class="hero">
+          <div><div class="eyebrow">MERRY CHRISTMAS · 2026</div><h1>抽取一枚<br><span>圣诞祝福</span></h1></div>
+          <div class="hero-side">北极邮局已送达两枚专属胶囊。<br>选一个名字，或让圣诞老人随机派送。</div>
+        </div>
+        <div class="control-row">
+          <div class="progress">CHRISTMAS COLLECTION <strong id="countText">0 / 2</strong></div>
+          <div class="control-actions"><button class="secondary" id="randomBtn">🎲 随机抽取</button><button class="ghost" id="resetBtn">清空图鉴</button></div>
+        </div>
+        <div class="grid" id="peopleGrid"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="machine">
+      <div class="machine-wrap">
+        <div class="machine-visual" aria-label="扭蛋机正在摇动">
+          <div class="globe"><i class="ball"></i><i class="ball"></i><i class="ball"></i><i class="ball"></i></div>
+          <div class="base"></div><div class="knob"></div><div class="slot"></div>
+        </div>
+        <div class="loading">LUCK IS LOADING…</div><div class="meter"><span></span></div>
+        <p id="loadingCopy">正在校准你的好运频率</p>
+      </div>
+    </section>
+
+    <section class="screen" id="result">
+      <article class="result-card">
+        <div class="card-art" id="cardArt"><span class="rarity" id="rarity"></span><span class="big-icon" id="bigIcon"></span></div>
+        <div class="card-body">
+          <div class="to" id="toText"></div><h2 id="cardTitle"></h2><div class="subtitle" id="cardSub"></div><div class="game-tags" id="gameTags"></div>
+          <div class="wish" id="wishText"></div><div class="from">FROM · Der 涛 · CHRISTMAS 2026</div>
+          <div class="card-actions"><button class="primary" id="againBtn">再来一句</button><button class="ghost" id="collectBtn">收入图鉴</button><button class="ghost" id="backBtn">返回名单</button></div>
+        </div>
+      </article>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== 在这里替换人物和祝福文案即可 =====
+    const CAPSULES = [
+      {
+        name:"Louise",
+        tags:"搞钱女王 · 气氛担当 · 语言艺术家",
+        icon:"🧝‍♀️",
+        rewardIcon:"🎄💰",
+        title:"圣诞财富树",
+        sub:"MONEY REINDEER · 快乐与业绩一起起飞",
+        rarity:"SSR",
+        gameTags:["圣诞限定","财运 +99","嘴炮 BUFF","乐观光环"],
+        color:"#d92f45",
+        wishes:[
+          "愿你的赚钱能力继续一路开挂，钱包像圣诞袜一样越装越满；乐观和幽默永远在线，偶尔施展“语言艺术”的时候也记得手下留情。新一年，既能拿捏工作，也被生活温柔拿捏。",
+          "圣诞老人查了查账本，发现你的搞钱指数已经严重超标。愿你明年项目一路绿灯、奖金准时到账，输出观点时气场全开，输出压力时适可而止。",
+          "愿你继续用笑声化解难题，用实力搞定目标，用一点点恰到好处的“精神激励”推动全场。圣诞袜负责装礼物，你的钱包负责装成果。",
+          "祝 Louise 在新的一年里：眼光依然准，出手依然稳，快乐依然不讲道理。愿所有被你拿捏的工作，最后都变成账户里漂亮的数字。",
+          "愿你的幽默是冬夜里的壁炉，能力是雪地里的路标，搞钱速度则像驯鹿快递一样准时。至于 PUA——愿它只对困难生效，对朋友自动切换温柔模式。",
+          "北极财务部发来贺电：你今年的赚钱天赋已通过最高级认证。愿明年收入涨得比圣诞树高，烦恼化得比雪花快，每天都有笑点，也处处都有亮点。"
+        ]
+      },
+      {
+        name:"小麦兜",
+        tags:"未拆封小宝贝 · 全家期待 · 圣诞限定",
+        icon:"🐣",
+        rewardIcon:"🎁⭐",
+        title:"北极星礼物",
+        sub:"LITTLE STAR · 正在奔赴这个世界",
+        rarity:"SSR",
+        gameTags:["圣诞限定","健康 +99","可爱 MAX","全家守护"],
+        color:"#4b9b78",
+        wishes:[
+          "亲爱的小麦兜，虽然你还没有正式和大家见面，爱与期待已经提前围成了一棵亮晶晶的圣诞树。愿你平安、健康、自在地长大，带着满口袋的好奇心来到这个温暖的世界。",
+          "小麦兜，你是今年圣诞节最神秘、也最珍贵的礼物。愿你在温柔的等待中安心长大，未来第一次睁眼看世界时，身边全是爱你的笑脸。",
+          "愿还在旅途中的小麦兜，被星光轻轻照着，被爱稳稳接住。愿你平安抵达、健康成长，一生都有勇气探索，也永远拥有可以安心回来的怀抱。",
+          "圣诞老人把最软的一片雪花送给了小麦兜。愿你慢慢长大，不慌不忙；愿未来有好天气、好胃口、好梦境，还有好多好多真心喜欢你的人。",
+          "亲爱的小麦兜，大家还没听见你的笑声，却已经开始想象你的可爱。愿你带着健康、勇敢和一点点淘气来到这个世界，把平凡的日子变成闪亮的节日。",
+          "愿小麦兜像一颗被认真守护的种子，在爱里安稳发芽。以后可以自由做梦、大胆好奇、慢慢认识世界；无论走到哪里，身后永远有温暖的灯为你亮着。"
+        ]
+      }
+    ];
+
+    const $ = s => document.querySelector(s);
+    const screens = [...document.querySelectorAll('.screen')];
+    let current = null;
+    const lastWish = {};
+    let collected = new Set(JSON.parse(localStorage.getItem('wish-capsule-collection') || '[]'));
+
+    for(let i=0;i<42;i++){
+      const snow=document.createElement('i');
+      snow.className='snowflake'; snow.textContent=i%5===0?'✦':'•';
+      snow.style.left=Math.random()*100+'vw'; snow.style.fontSize=(8+Math.random()*12)+'px';
+      snow.style.opacity=.25+Math.random()*.65; snow.style.animationDuration=(7+Math.random()*9)+'s';
+      snow.style.animationDelay=(-Math.random()*14)+'s'; snow.style.setProperty('--sway',(Math.random()*120-60)+'px');
+      $('#snowfield').appendChild(snow);
+    }
+
+    $('#dateText').textContent = new Date().toLocaleDateString('zh-CN');
+    const show = id => { screens.forEach(s => s.classList.toggle('active', s.id === id)); window.scrollTo({top:0,behavior:'smooth'}); };
+    let audioCtx = null, musicTimer = null, musicStep = 0, musicOn = false;
+    const getAudio = () => audioCtx || (audioCtx = new (window.AudioContext||window.webkitAudioContext)());
+    const sound = (freq=440, duration=.08) => {
+      try { const ctx=getAudio(), o=ctx.createOscillator(), g=ctx.createGain(); o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.022,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration); } catch(e) {}
+    };
+    // 原创的圣诞八音盒循环，不依赖外部音频文件。
+    const melody = [
+      659,659,659,null,659,659,659,null,659,784,523,587,659,null,null,null,
+      698,698,698,698,698,659,659,659,659,587,587,659,587,null,784,null,
+      659,659,659,null,659,659,659,null,659,784,523,587,659,null,null,null,
+      698,698,698,698,698,659,659,659,784,784,698,587,523,null,null,null
+    ];
+    function bell(freq){
+      if(!freq||!musicOn)return;
+      const ctx=getAudio(), now=ctx.currentTime;
+      [1,2.01].forEach((ratio,i)=>{
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type=i?'sine':'triangle'; o.frequency.setValueAtTime(freq*ratio,now);
+        g.gain.setValueAtTime(i?.007:.018,now); g.gain.exponentialRampToValueAtTime(.0001,now+.62);
+        o.connect(g).connect(ctx.destination); o.start(now); o.stop(now+.65);
+      });
+    }
+    function startMusic(){
+      if(musicOn)return; musicOn=true; getAudio().resume();
+      $('#musicBtn').textContent='♫ MUSIC ON'; $('#musicBtn').setAttribute('aria-pressed','true');
+      bell(melody[musicStep++%melody.length]);
+      musicTimer=setInterval(()=>bell(melody[musicStep++%melody.length]),280);
+    }
+    function stopMusic(){
+      musicOn=false; clearInterval(musicTimer); musicTimer=null;
+      $('#musicBtn').textContent='♫ MUSIC OFF'; $('#musicBtn').setAttribute('aria-pressed','false');
+    }
+    function renderGrid(){
+      $('#peopleGrid').innerHTML = CAPSULES.map((p,i)=>`<button class="person ${collected.has(i)?'collected':''}" data-index="${i}" data-no="0${i+1}"><span class="icon">${p.icon}</span><span class="name">${p.name}</span><span class="tags">${p.tags}</span><span class="got">✓ 已收集</span></button>`).join('');
+      $('#countText').textContent = `${collected.size} / ${CAPSULES.length}`;
+      document.querySelectorAll('.person').forEach(btn=>btn.addEventListener('click',()=>draw(+btn.dataset.index)));
+    }
+    function draw(index){
+      current=index; sound(220,.1); show('machine');
+      const copy=['正在校准你的好运频率','正在从平行宇宙打捞祝福','正在给胶囊装入一点勇气','正在检查惊喜是否超标'];
+      $('#loadingCopy').textContent=copy[Math.floor(Math.random()*copy.length)];
+      setTimeout(()=>reveal(index),2600);
+    }
+    function reveal(index){
+      const p=CAPSULES[index];
+      let wishIndex=Math.floor(Math.random()*p.wishes.length);
+      if(p.wishes.length>1 && wishIndex===lastWish[index]) wishIndex=(wishIndex+1+Math.floor(Math.random()*(p.wishes.length-1)))%p.wishes.length;
+      lastWish[index]=wishIndex;
+      $('#cardArt').style.setProperty('--card',p.color); $('#rarity').textContent=p.rarity; $('#bigIcon').textContent=p.rewardIcon;
+      $('#toText').textContent=`CAPSULE 0${index+1} · 致 ${p.name}`; $('#cardTitle').textContent=p.title; $('#cardSub').textContent=p.sub;
+      $('#gameTags').innerHTML=p.gameTags.map(tag=>`<span class="game-tag">${tag}</span>`).join(''); $('#wishText').textContent=p.wishes[wishIndex];
+      $('#collectBtn').textContent=collected.has(index)?'✓ 已在图鉴':'收入图鉴';
+      show('result'); confetti(); sound(660,.16); setTimeout(()=>sound(880,.2),100);
+    }
+    function confetti(){
+      const colors=['#ff4f5e','#ffd166','#62e6bd','#7da7ff','#f3ead6'];
+      for(let i=0;i<42;i++){ const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=colors[i%colors.length];c.style.setProperty('--drift',(Math.random()*220-110)+'px');c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3400); }
+    }
+    function toast(msg){ const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800); }
+    $('#startBtn').onclick=()=>{startMusic();sound(330);renderGrid();show('select')};
+    $('#musicBtn').onclick=()=>musicOn?stopMusic():startMusic();
+    $('#randomBtn').onclick=()=>draw(Math.floor(Math.random()*CAPSULES.length));
+    $('#againBtn').onclick=()=>draw(current);
+    $('#backBtn').onclick=()=>{renderGrid();show('select')};
+    $('#collectBtn').onclick=()=>{ if(current===null)return; collected.add(current);localStorage.setItem('wish-capsule-collection',JSON.stringify([...collected]));$('#collectBtn').textContent='✓ 已在图鉴';toast('已收入祝福图鉴 ✦'); };
+    $('#resetBtn').onclick=()=>{ collected.clear();localStorage.removeItem('wish-capsule-collection');renderGrid();toast('图鉴已清空'); };
+  </script>
+</body>
+</html>
